@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Personal Fund Manager</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo"></div>
+      <h1>Personal Fund Manager</h1>
+    </div>
+    <nav>
+      <button class="tab-btn active" data-tab="dashboard">Dashboard</button>
+      <button class="tab-btn" data-tab="transactions">Transactions</button>
+      <button class="tab-btn" data-tab="reports">Reports</button>
+      <button class="tab-btn" data-tab="settings">Settings</button>
+    </nav>
+  </header>
+
+  <div class="container">
+    <!-- Dashboard -->
+    <section id="tab-dashboard">
+      <div class="cards">
+        <div class="card" style="grid-column: span 12;">
+          <div class="card-header">
+            <span>Total Net Worth</span>
+            <span class="pill" id="currency-pill"></span>
+          </div>
+          <div class="big" id="net-worth">0</div>
+        </div>
+        <div class="card" style="grid-column: span 12;">
+          <div class="card-header"><span>Accounts</span><span class="muted" id="account-count"></span></div>
+          <div class="account-grid" id="account-cards"></div>
+        </div>
+      </div>
+
+      <div class="section card" style="grid-column: span 12;">
+        <h2>Add Transaction</h2>
+        <form id="tx-form">
+          <div class="field">
+            <label>Type</label>
+            <div class="radio-row">
+              <label><input type="radio" name="type" value="income" checked> Deposit</label>
+              <label><input type="radio" name="type" value="expense"> Withdraw</label>
+              <label><input type="radio" name="type" value="transfer"> Transfer</label>
+            </div>
+          </div>
+          <div class="field half">
+            <label>Amount</label>
+            <input type="number" id="amount" step="0.01" min="0" required />
+          </div>
+          <div class="field half">
+            <label>Date</label>
+            <input type="date" id="date" required />
+          </div>
+          <div class="field half" id="from-field">
+            <label>From Account</label>
+            <select id="account-from"></select>
+          </div>
+          <div class="field half" id="to-field">
+            <label>To Account</label>
+            <select id="account-to"></select>
+          </div>
+          <div class="field half">
+            <label>Category</label>
+            <input type="text" id="category" list="category-list" placeholder="e.g., Salary, Food, Transport" />
+            <datalist id="category-list"></datalist>
+          </div>
+          <div class="field half">
+            <label>Note</label>
+            <input type="text" id="note" placeholder="Optional details" />
+          </div>
+          <div class="field">
+            <button class="btn" type="submit">Add Transaction</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="section card">
+        <h2>Recent Transactions</h2>
+        <div class="muted" id="recent-empty">No transactions yet.</div>
+        <table id="recent-table" class="hidden">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>Account</th>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="recent-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Transactions -->
+    <section id="tab-transactions" class="hidden">
+      <div class="card section">
+        <h2>All Transactions</h2>
+        <div style="display:grid; grid-template-columns: repeat(12, 1fr); gap: 10px; margin-bottom: 10px;">
+          <div class="field half">
+            <label>Filter by Account</label>
+            <select id="filter-account"><option value="">All</option></select>
+          </div>
+          <div class="field half">
+            <label>Filter by Type</label>
+            <select id="filter-type">
+              <option value="">All</option>
+               <option value="withdraw">Withdraw</option>
+              <option value="income">Deposit</option>
+              <option value="expense">Expense</option>
+              <option value="transfer">Transfer</option>
+            </select>
+          </div>
+          <div class="field half">
+            <label>Filter by Month</label>
+            <input type="month" id="filter-month" />
+          </div>
+          <div class="field half">
+            <label>Filter by Category</label>
+            <input type="text" id="filter-category" list="category-list" />
+          </div>
+          <div class="field">
+            <label>Search in notes</label>
+            <input type="text" id="filter-q" placeholder="Search notes..." />
+          </div>
+        </div>
+        <div style="display:flex; gap:10px; margin-bottom: 10px;">
+          <button class="btn secondary" id="btn-clear-filters">Clear Filters</button>
+          <button class="btn" id="btn-export-csv">Export CSV</button>
+        </div>
+        <div id="tx-empty" class="muted">No transactions found.</div>
+        <table id="tx-table" class="hidden">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Type</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Amount</th>
+              <th>Category</th>
+              <th>Note</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="tx-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Reports -->
+    <section id="tab-reports" class="hidden">
+      <div class="card section">
+        <h2>Monthly Summary</h2>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+          <label class="muted">Year:</label>
+          <select id="report-year"></select>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th style="width:45%">Income</th>
+              <th style="width:45%">Expenses</th>
+              <th>Net</th>
+            </tr>
+          </thead>
+          <tbody id="report-monthly"></tbody>
+        </table>
+      </div>
+
+      <div class="card section">
+        <h2>Category Breakdown (Selected Month)</h2>
+        <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+          <label class="muted">Month:</label>
+          <input type="month" id="report-month" />
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th style="width:75%">Spend</th>
+              <th>Total</th>
+            </tr>
+          </thead>
+          <tbody id="report-categories"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Settings -->
+    <section id="tab-settings" class="hidden">
+      <div class="card section">
+        <h2>Currency & Data</h2>
+        <form id="settings-form">
+          <div class="field half">
+            <label>Currency symbol (e.g., KSh, $)</label>
+            <input type="text" id="currency-symbol" placeholder="KSh" />
+          </div>
+          <div class="field">
+            <button class="btn" type="submit">Save Settings</button>
+            <button class="btn secondary" id="btn-backup-json" type="button">Backup (JSON)</button>
+            <label class="btn secondary" for="restore-json" style="display:inline-block; cursor:pointer;">Restore (JSON)</label>
+            <input id="restore-json" type="file" accept="application/json" style="display:none;" />
+            <button class="btn danger" id="btn-reset" type="button">Reset All Data</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card section">
+        <h2>Manage Accounts</h2>
+        <div id="accounts-manage"></div>
+        <form id="account-add-form" style="margin-top:10px;">
+          <div class="field half">
+            <label>Account name</label>
+            <input type="text" id="new-account-name" placeholder="e.g., Wallet 2" />
+          </div>
+          <div class="field half">
+            <label>Type</label>
+            <select id="new-account-type">
+              <option value="wallet">Wallet</option>
+              <option value="mpesa">M-Pesa</option>
+              <option value="bank">Bank</option>
+               <option value="bank">Airtel Money</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <button class="btn" type="submit">Add Account</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card section">
+        <h2>About</h2>
+        <p class="muted">Your data is stored locally in your browser (localStorage). No data leaves your device. You can backup/restore using JSON and export transactions to CSV.</p>
+      </div>
+    </section>
+  </div>
+
+  <footer>
+    Personal Fund Manager — Local-first, no cloud required.
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
